@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RECB Hostel Management</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+</head>
+<body>
+    <header class="hero-section">
+        <div class="container">
+            <h1>RAJKIYA ENGINEERING COLLEGE BANDA – Hostel Management Portal</h1>
+            <p>Smart Hostel Allocation & Complaint Management System.</p>
+            <div class="hero-buttons">
+                <button id="showStudentLoginBtn" class="btn primary-btn">Student Login</button>
+                <button id="showAdminLoginBtn" class="btn secondary-btn">Admin Login</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Login/Registration Section -->
+        <section id="authSection" class="card auth-section active">
+            <h2 id="authTitle">Student Login</h2>
+            <form id="loginForm" class="auth-form active">
+                <div class="form-group">
+                    <label for="loginEmail">Email ID</label>
+                    <input type="email" id="loginEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginRollNumber">Roll Number</label>
+                    <input type="text" id="loginRollNumber" required>
+                </div>
+                <button type="submit" class="btn primary-btn">Login</button>
+                <p class="switch-auth">Not registered? <a href="#" id="showRegisterForm">Create New Account</a></p>
+            </form>
+
+            <form id="registerForm" class="auth-form">
+                <h2>Create New Account</h2>
+                <div class="form-group">
+                    <label for="registerFullName">Full Name</label>
+                    <input type="text" id="registerFullName" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerYear">Year</label>
+                    <select id="registerYear" required>
+                        <option value="">Select Year</option>
+                        <option value="1st Year">1st Year</option>
+                        <option value="2nd Year">2nd Year</option>
+                        <option value="3rd Year">3rd Year</option>
+                        <option value="4th Year">4th Year</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="registerDepartment">Department</label>
+                    <input type="text" id="registerDepartment" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerRollNumber">Roll Number</label>
+                    <input type="text" id="registerRollNumber" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerEmail">Email ID</label>
+                    <input type="email" id="registerEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">Password</label>
+                    <input type="password" id="registerPassword" required>
+                </div>
+                <button type="submit" class="btn primary-btn">Register</button>
+                <p class="switch-auth">Already have an account? <a href="#" id="showLoginForm">Login</a></p>
+            </form>
+
+            <form id="adminLoginForm" class="auth-form">
+                <h2>Admin Login</h2>
+                <div class="form-group">
+                    <label for="adminKey">Enter Admin Key</label>
+                    <input type="password" id="adminKey" required>
+                </div>
+                <button type="submit" class="btn primary-btn">Login as Admin</button>
+            </form>
+            <p id="authError" class="error-message"></p>
+        </section>
+
+        <!-- Student Dashboard Section -->
+        <section id="studentDashboard" class="dashboard-section hidden">
+            <div class="dashboard-header">
+                <h2>Welcome, <span id="studentNameDisplay"></span>!</h2>
+                <button id="studentLogoutBtn" class="btn secondary-btn">Logout</button>
+            </div>
+
+            <nav class="dashboard-nav">
+                <button class="nav-btn active" data-target="allotmentSection">Hostel Allotment</button>
+                <button class="nav-btn" data-target="complaintSection">Complaint Portal</button>
+                <button class="nav-btn" data-target="allotmentStatusSection">My Allotment Status</button>
+            </nav>
+
+            <!-- Hostel Allotment Section -->
+            <div id="allotmentSection" class="dashboard-content active card">
+                <h3>Hostel Allotment</h3>
+                <p>Eligible Blocks: <span id="eligibleBlocks"></span></p>
+                <form id="hostelAllotmentForm">
+                    <div class="form-group">
+                        <label for="allotmentHostel">Select Hostel Block</label>
+                        <select id="allotmentHostel" required>
+                            <option value="">Select Block</option>
+                            <!-- Options will be dynamically populated by JS -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="allotmentFloor">Select Floor Number</label>
+                        <select id="allotmentFloor" required>
+                            <option value="">Select Floor</option>
+                            <!-- Floors 1-4 -->
+                            <script>
+                                for(let i=1; i<=4; i++) {
+                                    document.write(`<option value="${i}">Floor ${i}</option>`);
+                                }
+                            </script>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="allotmentRoom">Select Room Number</label>
+                        <select id="allotmentRoom" required>
+                            <option value="">Select Room</option>
+                            <!-- Rooms 1-16 -->
+                            <script>
+                                for(let i=1; i<=16; i++) {
+                                    document.write(`<option value="${i}">Room ${i}</option>`);
+                                }
+                            </script>
+                        </select>
+                    </div>
+                    <h4>Confirm Details:</h4>
+                    <p>Name: <span id="confirmName"></span></p>
+                    <p>Roll No: <span id="confirmRollNo"></span></p>
+                    <p>Year: <span id="confirmYear"></span></p>
+                    <p>Department: <span id="confirmDepartment"></span></p>
+                    <button type="submit" class="btn primary-btn">Request Allotment</button>
+                </form>
+                <p id="allotmentMessage" class="success-message"></p>
+            </div>
+
+            <!-- Complaint Portal Section -->
+            <div id="complaintSection" class="dashboard-content card hidden">
+                <h3>Complaint Portal</h3>
+                <form id="complaintForm">
+                    <div class="form-group">
+                        <label for="complaintHostel">Hostel (e.g., A-Block)</label>
+                        <input type="text" id="complaintHostel" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="complaintMessage">Your Complaint</label>
+                        <textarea id="complaintMessage" rows="5" required></textarea>
+                    </div>
+                    <button type="submit" class="btn primary-btn">Submit Complaint</button>
+                </form>
+                <p id="complaintMessageStatus" class="success-message"></p>
+            </div>
+
+            <!-- My Allotment Status Section -->
+            <div id="allotmentStatusSection" class="dashboard-content card hidden">
+                <h3>My Allotment Status</h3>
+                <p id="currentAllotmentStatus">Loading status...</p>
+            </div>
+        </section>
+
+        <!-- Admin Panel Section -->
+        <section id="adminPanel" class="dashboard-section hidden">
+            <div class="dashboard-header">
+                <h2>Admin Panel</h2>
+                <button id="adminLogoutBtn" class="btn secondary-btn">Logout</button>
+            </div>
+
+            <div class="admin-stats">
+                <div class="stat-card">
+                    <h3>Total Registered Students</h3>
+                    <p id="totalStudentsCount">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Pending Allotment Requests</h3>
+                    <p id="pendingRequestsCount">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Unresolved Complaints</h3>
+                    <p id="unresolvedComplaintsCount">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Rooms Occupied</h3>
+                    <p id="totalRoomsFilledCount">0</p>
+                </div>
+            </div>
+
+            <nav class="dashboard-nav">
+                <button class="nav-btn active" data-target="adminAllotments">Allotment Requests</button>
+                <button class="nav-btn" data-target="adminComplaints">Complaints</button>
+                <button class="nav-btn" data-target="adminStudents">Manage Students</button>
+                <button class="nav-btn" data-target="adminRoomOccupancy">Room Occupancy</button>
+            </nav>
+
+            <div id="adminAllotments" class="dashboard-content active card">
+                <h3>Hostel Allotment Requests</h3>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Roll No.</th>
+                                <th>Year</th>
+                                <th>Hostel</th>
+                                <th>Floor</th>
+                                <th>Room</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="allotmentRequestsTableBody">
+                            <!-- Data populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="adminComplaints" class="dashboard-content card hidden">
+                <h3>Student Complaints</h3>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Student Name</th>
+                                <th>Roll No.</th>
+                                <th>Hostel</th>
+                                <th>Message</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="complaintsTableBody">
+                            <!-- Data populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="adminStudents" class="dashboard-content card hidden">
+                <h3>Manage Registered Students</h3>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Roll No.</th>
+                                <th>Email</th>
+                                <th>Year</th>
+                                <th>Dept.</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentsTableBody">
+                            <!-- Data populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="adminRoomOccupancy" class="dashboard-content card hidden">
+                <h3>Room Occupancy Monitoring</h3>
+                <div id="occupancyDashboard">
+                    <!-- Dynamic occupancy cards/tables -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
